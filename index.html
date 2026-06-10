@@ -1,0 +1,372 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#wrap{background:#fff0f8;border-radius:var(--border-radius-lg);padding:12px;font-family:var(--font-sans);display:flex;flex-direction:column;gap:8px}
+.stage{background:#e8f4ff;border-radius:var(--border-radius-lg);border:2px solid #c5dff8;padding:10px 6px 6px;display:flex;justify-content:space-between;align-items:flex-end;position:relative;min-height:150px}
+.fighter{display:flex;flex-direction:column;align-items:center;gap:4px;width:120px}
+.fighter-name{font-size:12px;font-weight:500;color:#7060a0;background:#ede0ff;padding:2px 10px;border-radius:100px}
+.fighter svg{width:80px;height:80px}
+.hp-bar-wrap{width:100%;background:#ddd;border-radius:100px;height:9px;overflow:hidden;border:1px solid #ccc}
+.hp-bar{height:100%;border-radius:100px;transition:width 0.4s}
+.hp-text{font-size:11px;color:#a080b0;font-weight:500}
+.vs-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);background:#ff85b3;color:#fff;font-size:13px;font-weight:500;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.hand-show{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+.hand-card{flex:1;text-align:center;background:#fff8fe;border:2px solid #f0c8e0;border-radius:var(--border-radius-md);padding:6px 2px;font-size:22px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.hand-card .lbl{font-size:11px;font-weight:500;color:#c060a0}
+.hand-mid{width:40px;text-align:center;font-size:11px;color:#d080b0;font-weight:500}
+.msg-box{background:#fff8fe;border:2px solid #f0c8e0;border-radius:var(--border-radius-md);padding:8px 12px;min-height:38px;font-size:13px;color:#c060a0;text-align:center;font-weight:500;display:flex;align-items:center;justify-content:center}
+.stats-row{display:flex;gap:6px}
+.stat-card{flex:1;background:#fff;border:1.5px solid #f0c8e0;border-radius:var(--border-radius-md);padding:6px 8px;text-align:center}
+.stat-label{font-size:10px;color:#d080b0;font-weight:500}
+.stat-val{font-size:16px;font-weight:500;color:#e8527a}
+.combo-badge{background:#ffeb3b;color:#e65100;font-size:11px;font-weight:500;padding:2px 8px;border-radius:100px;display:inline-block}
+.xp-bar-wrap{background:#eee;border-radius:100px;height:7px;overflow:hidden;margin-top:3px}
+.xp-bar{height:100%;background:#b39ddb;border-radius:100px;transition:width 0.4s}
+.choices{display:flex;gap:6px}
+.choice-btn{flex:1;padding:10px 2px;border:none;border-radius:var(--border-radius-md);font-size:22px;cursor:pointer;transition:transform 0.1s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.choice-btn span.lbl{font-size:11px;font-weight:500}
+.choice-btn:active{transform:scale(0.92)}
+.choice-btn:disabled{opacity:0.4;cursor:not-allowed}
+.btn-gu{background:#ffe0ec;color:#d45080}.btn-gu .lbl{color:#d45080}
+.btn-choki{background:#e0f0ff;color:#4080c0}.btn-choki .lbl{color:#4080c0}
+.btn-pa{background:#e8ffe0;color:#408040}.btn-pa .lbl{color:#408040}
+.skill-row{display:flex;gap:6px}
+.skill-btn{flex:1;border:none;border-radius:var(--border-radius-md);padding:8px 4px;cursor:pointer;font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform 0.1s}
+.skill-btn:active{transform:scale(0.92)}
+.skill-btn:disabled{opacity:0.35;cursor:not-allowed}
+.skill-sp{font-size:10px;color:inherit;opacity:0.75}
+.sk-special{background:#ffe0f4;color:#c0408a}
+.sk-guard{background:#e0f0ff;color:#2070b0}
+.sk-heal{background:#e0ffe8;color:#208040}
+.result-overlay{position:absolute;inset:0;background:rgba(255,240,252,0.93);border-radius:var(--border-radius-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.result-title{font-size:24px;font-weight:500;color:#e8527a}
+.result-sub{font-size:13px;color:#c070a0}
+.btn-next{background:#ff85b3;color:#fff;border:none;border-radius:100px;padding:11px 32px;font-size:15px;font-weight:500;cursor:pointer;transition:transform 0.1s}
+.btn-next:active{transform:scale(0.95)}
+.lv-tag{font-size:10px;background:#ede0ff;color:#7040b0;padding:1px 7px;border-radius:100px;font-weight:500}
+.shake{animation:shk 0.3s ease}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pop{animation:popIn 0.25s ease}
+@keyframes popIn{0%{transform:scale(0.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.guard-glow{outline:3px solid #64b5f6}
+</style>
+
+<h2 class="sr-only">じゃんけんRPG — コンボ・スキル・レベルアップ・BGM付き</h2>
+
+<div id="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div style="font-size:16px;font-weight:500;color:#d060a0">じゃんけんRPG</div>
+    <div class="lv-tag" id="lv-tag">Lv.1</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">コンボ</div>
+      <div class="stat-val" id="combo-val">x1</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">SP</div>
+      <div class="stat-val" id="sp-val">0/3</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">けいけんち</div>
+      <div class="stat-val" id="xp-val" style="font-size:13px">0/10</div>
+      <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="fighter" id="player-fighter">
+      <div class="fighter-name">プレイヤー</div>
+      <svg id="player-svg" viewBox="0 0 90 90"></svg>
+      <div class="hp-bar-wrap"><div class="hp-bar" id="player-bar" style="background:#ff85b3;width:100%"></div></div>
+      <div class="hp-text" id="player-hp-text">HP 30/30</div>
+    </div>
+    <div class="vs-badge">VS</div>
+    <div class="fighter" id="enemy-fighter">
+      <div class="fighter-name" id="enemy-name">スライム</div>
+      <svg id="enemy-svg" viewBox="0 0 90 90"></svg>
+      <div class="hp-bar-wrap"><div class="hp-bar" id="enemy-bar" style="background:#85c0ff;width:100%"></div></div>
+      <div class="hp-text" id="enemy-hp-text">HP 20/20</div>
+    </div>
+    <div id="result-overlay" class="result-overlay" style="display:none">
+      <div class="result-title" id="result-title">かった！</div>
+      <div class="result-sub" id="result-sub">スライムをたおした！</div>
+      <button class="btn-next" id="btn-next">つぎへ</button>
+    </div>
+  </div>
+
+  <div class="hand-show">
+    <div class="hand-card" id="player-hand-card"><span id="player-hand-icon" style="font-size:26px">?</span><span class="lbl">あなた</span></div>
+    <div class="hand-mid" id="judge-label"></div>
+    <div class="hand-card" id="enemy-hand-card"><span id="enemy-hand-icon" style="font-size:26px">?</span><span class="lbl">てき</span></div>
+  </div>
+
+  <div class="msg-box" id="msg-box">じゃんけんをえらんでね！</div>
+
+  <div class="choices" id="choices">
+    <button class="choice-btn btn-gu" id="btn-gu" onclick="play('gu')"><span>✊</span><span class="lbl">グー</span></button>
+    <button class="choice-btn btn-choki" id="btn-choki" onclick="play('choki')"><span>✌️</span><span class="lbl">チョキ</span></button>
+    <button class="choice-btn btn-pa" id="btn-pa" onclick="play('pa')"><span>✋</span><span class="lbl">パー</span></button>
+  </div>
+
+  <div class="skill-row">
+    <button class="skill-btn sk-special" id="sk-special" onclick="useSkill('special')" disabled>
+      <span>必殺技</span><span class="skill-sp">SP3</span>
+    </button>
+    <button class="skill-btn sk-guard" id="sk-guard" onclick="useSkill('guard')" disabled>
+      <span>ガード</span><span class="skill-sp">SP1</span>
+    </button>
+    <button class="skill-btn sk-heal" id="sk-heal" onclick="useSkill('heal')" disabled>
+      <span>かいふく</span><span class="skill-sp">SP2</span>
+    </button>
+  </div>
+</div>
+
+<script>
+(function(){
+const AC = new (window.AudioContext||window.webkitAudioContext)();
+
+function beep(freq,dur,type,vol){
+  try{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(AC.destination);
+    o.type=type||'square';o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.08,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+dur);
+    o.start();o.stop(AC.currentTime+dur);
+  }catch(e){}
+}
+function sfxWin(){beep(523,0.1,'square',0.1);setTimeout(()=>beep(659,0.1,'square',0.1),120);setTimeout(()=>beep(784,0.2,'square',0.1),240)}
+function sfxLose(){beep(220,0.15,'sawtooth',0.08);setTimeout(()=>beep(180,0.2,'sawtooth',0.08),180)}
+function sfxDraw(){beep(440,0.12,'triangle',0.07)}
+function sfxSpecial(){[0,80,160,240].forEach((d,i)=>{setTimeout(()=>beep([880,1047,1175,1319][i],0.15,'square',0.12),d)})}
+function sfxHeal(){beep(660,0.1,'sine',0.08);setTimeout(()=>beep(784,0.12,'sine',0.09),130)}
+function sfxGuard(){beep(330,0.12,'triangle',0.07)}
+function sfxLevelUp(){[0,100,200,300,400].forEach((d,i)=>{setTimeout(()=>beep([523,659,784,1047,1319][i],0.15,'square',0.1),d)})}
+function sfxBoss(){beep(110,0.3,'sawtooth',0.1);setTimeout(()=>beep(98,0.3,'sawtooth',0.1),320)}
+
+let bgmNodes=[];
+function startBGM(){
+  stopBGM();
+  const notes=[262,294,330,349,392,440,494,523];
+  const pattern=[0,2,4,5,7,5,4,2];
+  let step=0;
+  function tick(){
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(AC.destination);
+    o.type='triangle';o.frequency.value=notes[pattern[step%pattern.length]];
+    g.gain.setValueAtTime(0.04,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.28);
+    o.start();o.stop(AC.currentTime+0.3);
+    bgmNodes.push(o);step++;
+  }
+  tick();
+  const id=setInterval(tick,350);
+  bgmNodes.push({stop:()=>clearInterval(id)});
+}
+function stopBGM(){bgmNodes.forEach(n=>{try{n.stop?n.stop():null}catch(e){}});bgmNodes=[]}
+
+function drawHero(svg){
+  svg.innerHTML=`<circle cx="45" cy="28" r="18" fill="#ffe0b2"/><circle cx="38" cy="24" r="3" fill="#7c4dff"/><circle cx="52" cy="24" r="3" fill="#7c4dff"/><ellipse cx="45" cy="32" rx="5" ry="3" fill="#ff85a1"/><rect x="30" y="46" width="30" height="22" rx="8" fill="#b39ddb"/><rect x="22" y="48" width="10" height="16" rx="5" fill="#ce93d8"/><rect x="58" y="48" width="10" height="16" rx="5" fill="#ce93d8"/><rect x="33" y="68" width="10" height="14" rx="5" fill="#f48fb1"/><rect x="47" y="68" width="10" height="14" rx="5" fill="#f48fb1"/>`;
+}
+function drawSlime(svg){
+  svg.innerHTML=`<ellipse cx="45" cy="60" rx="28" ry="14" fill="#80cbc4" opacity="0.4"/><ellipse cx="45" cy="50" rx="26" ry="26" fill="#4db6ac"/><ellipse cx="45" cy="36" rx="18" ry="20" fill="#80cbc4"/><circle cx="38" cy="44" r="4" fill="#fff" opacity="0.9"/><circle cx="52" cy="44" r="4" fill="#fff" opacity="0.9"/><circle cx="39" cy="44" r="2" fill="#00695c"/><circle cx="53" cy="44" r="2" fill="#00695c"/><path d="M40 53 Q45 58 50 53" stroke="#00695c" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="28" rx="4" ry="7" fill="#80cbc4" transform="rotate(-20,32,28)"/><ellipse cx="58" cy="28" rx="4" ry="7" fill="#80cbc4" transform="rotate(20,58,28)"/>`;
+}
+function drawGoblin(svg){
+  svg.innerHTML=`<ellipse cx="45" cy="60" rx="26" ry="10" fill="#a5d6a7" opacity="0.4"/><ellipse cx="45" cy="50" rx="22" ry="20" fill="#66bb6a"/><ellipse cx="45" cy="34" rx="16" ry="18" fill="#81c784"/><circle cx="38" cy="38" r="5" fill="#fff" opacity="0.9"/><circle cx="52" cy="38" r="5" fill="#fff" opacity="0.9"/><circle cx="39" cy="38" r="2.5" fill="#2e7d32"/><circle cx="53" cy="38" r="2.5" fill="#2e7d32"/><path d="M40 50 Q45 55 50 50" stroke="#2e7d32" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="30,22 26,10 34,16" fill="#4caf50"/><polygon points="60,22 64,10 56,16" fill="#4caf50"/><rect x="42" y="50" width="3" height="6" rx="1" fill="#fff" opacity="0.7"/><rect x="47" y="50" width="3" height="6" rx="1" fill="#fff" opacity="0.7"/>`;
+}
+function drawDragon(svg){
+  svg.innerHTML=`<ellipse cx="45" cy="62" rx="28" ry="12" fill="#ef9a9a" opacity="0.4"/><ellipse cx="45" cy="52" rx="25" ry="22" fill="#e53935"/><ellipse cx="45" cy="36" rx="18" ry="20" fill="#ef5350"/><circle cx="37" cy="38" r="5" fill="#fff" opacity="0.95"/><circle cx="53" cy="38" r="5" fill="#fff" opacity="0.95"/><circle cx="38" cy="38" r="2.5" fill="#b71c1c"/><circle cx="54" cy="38" r="2.5" fill="#b71c1c"/><path d="M39 52 Q45 58 51 52" stroke="#b71c1c" stroke-width="2.5" fill="none" stroke-linecap="round"/><polygon points="30,20 22,4 36,14" fill="#e53935"/><polygon points="60,20 68,4 54,14" fill="#e53935"/><polygon points="20,48 8,42 18,56" fill="#ef5350"/><polygon points="70,48 82,42 72,56" fill="#ef5350"/>`;
+}
+
+const ENEMIES=[
+  {name:'スライム',maxHp:20,dmgRange:[4,8],draw:drawSlime,boss:false},
+  {name:'ゴブリン',maxHp:32,dmgRange:[6,12],draw:drawGoblin,boss:false},
+  {name:'ドラゴン',maxHp:50,dmgRange:[8,16],draw:drawDragon,boss:true},
+];
+const PLAYER_MAX_HP=30;
+const XP_PER_LEVEL=10;
+const HANDS=['gu','choki','pa'];
+const ICONS={gu:'✊',choki:'✌️',pa:'✋'};
+const LABELS={gu:'グー',choki:'チョキ',pa:'パー'};
+const WIN_MAP={gu:'choki',choki:'pa',pa:'gu'};
+
+let playerHp=PLAYER_MAX_HP,enemyIndex=0,enemyHp,enemyMaxHp;
+let combo=1,sp=0,xp=0,level=1,playerDmgBase=[8,14];
+let busy=false,guardActive=false,specialNext=false;
+
+const playerSvg=document.getElementById('player-svg');
+const enemySvg=document.getElementById('enemy-svg');
+const playerBar=document.getElementById('player-bar');
+const enemyBar=document.getElementById('enemy-bar');
+const playerHpTxt=document.getElementById('player-hp-text');
+const enemyHpTxt=document.getElementById('enemy-hp-text');
+const enemyNameEl=document.getElementById('enemy-name');
+const msgBox=document.getElementById('msg-box');
+const resOverlay=document.getElementById('result-overlay');
+const resTitle=document.getElementById('result-title');
+const resSub=document.getElementById('result-sub');
+const btnNext=document.getElementById('btn-next');
+const comboVal=document.getElementById('combo-val');
+const spVal=document.getElementById('sp-val');
+const xpVal=document.getElementById('xp-val');
+const xpBar=document.getElementById('xp-bar');
+const lvTag=document.getElementById('lv-tag');
+const playerHandIcon=document.getElementById('player-hand-icon');
+const enemyHandIcon=document.getElementById('enemy-hand-icon');
+const judgeLabel=document.getElementById('judge-label');
+
+function rnd(r){return Math.floor(Math.random()*(r[1]-r[0]+1))+r[0]}
+
+function updateHUD(){
+  comboVal.textContent='x'+combo;
+  comboVal.style.color=combo>=3?'#ff6600':combo>=2?'#e8527a':'#e8527a';
+  const spMax=3;
+  spVal.textContent=sp+'/'+spMax;
+  xpVal.textContent=xp+'/'+(XP_PER_LEVEL*level);
+  xpBar.style.width=Math.min(100,xp/(XP_PER_LEVEL*level)*100)+'%';
+  lvTag.textContent='Lv.'+level;
+  document.getElementById('sk-special').disabled=(sp<3||busy);
+  document.getElementById('sk-guard').disabled=(sp<1||busy||guardActive);
+  document.getElementById('sk-heal').disabled=(sp<2||busy);
+}
+
+function updateBars(){
+  const ep=Math.max(0,enemyHp/enemyMaxHp*100);
+  const pp=Math.max(0,playerHp/PLAYER_MAX_HP*100);
+  enemyBar.style.width=ep+'%';
+  playerBar.style.width=pp+'%';
+  enemyBar.style.background=ep>50?'#85c0ff':ep>25?'#ffcc80':'#ff8080';
+  playerBar.style.background=pp>50?'#ff85b3':pp>25?'#ffcc80':'#ff6060';
+  enemyHpTxt.textContent='HP '+Math.max(0,enemyHp)+'/'+enemyMaxHp;
+  playerHpTxt.textContent='HP '+Math.max(0,playerHp)+'/'+PLAYER_MAX_HP;
+}
+
+function showHands(pHand, eHand, judge){
+  playerHandIcon.textContent=ICONS[pHand]||'?';
+  enemyHandIcon.textContent=ICONS[eHand]||'?';
+  judgeLabel.textContent=judge==='win'?'かった！':judge==='lose'?'まけ…':judge==='draw'?'あいこ':'';
+  judgeLabel.style.color=judge==='win'?'#e8527a':judge==='lose'?'#6080c0':'#909090';
+  document.getElementById('player-hand-card').classList.add('pop');
+  document.getElementById('enemy-hand-card').classList.add('pop');
+  setTimeout(()=>{
+    document.getElementById('player-hand-card').classList.remove('pop');
+    document.getElementById('enemy-hand-card').classList.remove('pop');
+  },300);
+}
+
+function gainXP(amount){
+  xp+=amount;
+  const needed=XP_PER_LEVEL*level;
+  if(xp>=needed){xp-=needed;level++;sfxLevelUp();
+    const bonus=Math.floor(level/2);
+    playerDmgBase=[8+bonus,14+bonus];
+    msgBox.textContent=`レベルアップ！ Lv.${level}になった！ こうげきがアップ！`;
+  }
+  updateHUD();
+}
+
+function setChoicesBusy(b){
+  ['btn-gu','btn-choki','btn-pa'].forEach(id=>{document.getElementById(id).disabled=b});
+  busy=b;updateHUD();
+}
+
+function initEnemy(){
+  const e=ENEMIES[enemyIndex];
+  enemyMaxHp=e.maxHp;enemyHp=e.maxHp;
+  enemyNameEl.textContent=e.name+(e.boss?' [ボス]':'');
+  e.draw(enemySvg);
+  updateBars();updateHUD();
+  resOverlay.style.display='none';
+  playerHandIcon.textContent='?';enemyHandIcon.textContent='?';judgeLabel.textContent='';
+  if(e.boss){sfxBoss();msgBox.textContent=`[ボス] ${e.name}があらわれた！`}
+  else msgBox.textContent=`${e.name}があらわれた！じゃんけんをえらんでね！`;
+  startBGM();
+}
+
+window.play=function(choice){
+  if(busy)return;
+  AC.resume();
+  setChoicesBusy(true);
+
+  const useSpecial=specialNext;specialNext=false;
+
+  const eChoice=HANDS[Math.floor(Math.random()*3)];
+  let judge,msg;
+
+  if(choice===eChoice){
+    judge='draw';combo=1;sfxDraw();
+    msg=`あいこ！（${LABELS[choice]} vs ${LABELS[eChoice]}）`;
+  } else if(WIN_MAP[choice]===eChoice){
+    judge='win';
+    let dmg=rnd(playerDmgBase);
+    if(useSpecial){dmg=Math.floor(dmg*2.5);sfxSpecial();msg=`必殺技！ ${dmg}の大ダメージ！`}
+    else{dmg=Math.floor(dmg*combo);sfxWin();msg=`かった！ ${dmg}ダメージ！`+(combo>1?` (x${combo}コンボ！)`:'');}
+    enemyHp=Math.max(0,enemyHp-dmg);
+    combo=Math.min(combo+1,5);
+    gainXP(combo);
+    document.getElementById('enemy-fighter').classList.add('shake');
+    setTimeout(()=>document.getElementById('enemy-fighter').classList.remove('shake'),350);
+  } else {
+    judge='lose';
+    const enemy=ENEMIES[enemyIndex];
+    let dmg=rnd(enemy.dmgRange);
+    if(guardActive){dmg=Math.floor(dmg*0.3);guardActive=false;document.getElementById('player-fighter').classList.remove('guard-glow');msg=`ガードで${dmg}に軽減！`}
+    else{msg=`まけた… ${dmg}ダメージ！`;}
+    sfxLose();combo=1;
+    playerHp=Math.max(0,playerHp-dmg);
+    document.getElementById('player-fighter').classList.add('shake');
+    setTimeout(()=>document.getElementById('player-fighter').classList.remove('shake'),350);
+    gainXP(1);
+  }
+
+  showHands(choice,eChoice,judge);
+  if(!useSpecial||judge!=='win') msgBox.textContent=msg;
+  updateBars();updateHUD();
+
+  setTimeout(()=>{
+    if(enemyHp<=0){
+      stopBGM();
+      if(enemyIndex<ENEMIES.length-1){
+        resTitle.textContent='かった！';resSub.textContent=`${ENEMIES[enemyIndex].name}をたおした！`;
+        btnNext.textContent='つぎのてき';
+        btnNext.onclick=()=>{enemyIndex++;setChoicesBusy(false);initEnemy();};
+      } else {
+        resTitle.textContent='ぼうけんクリア！';resSub.textContent='すべてのてきをたおした！おめでとう！';
+        btnNext.textContent='もういちど';
+        btnNext.onclick=()=>{enemyIndex=0;playerHp=PLAYER_MAX_HP;combo=1;sp=0;xp=0;level=1;playerDmgBase=[8,14];updateBars();setChoicesBusy(false);initEnemy();};
+      }
+      resOverlay.style.display='flex';
+    } else if(playerHp<=0){
+      stopBGM();
+      resTitle.textContent='ゲームオーバー…';resSub.textContent='やられてしまった…';
+      btnNext.textContent='もういちど';
+      btnNext.onclick=()=>{enemyIndex=0;playerHp=PLAYER_MAX_HP;combo=1;sp=0;xp=0;level=1;playerDmgBase=[8,14];updateBars();setChoicesBusy(false);initEnemy();};
+      resOverlay.style.display='flex';
+    } else {
+      setChoicesBusy(false);
+    }
+  },700);
+};
+
+window.useSkill=function(sk){
+  if(busy)return;
+  AC.resume();
+  if(sk==='special'&&sp>=3){sp-=3;specialNext=true;sfxSpecial();msgBox.textContent='必殺技をセット！次のじゃんけんでつかう！';updateHUD();}
+  else if(sk==='guard'&&sp>=1&&!guardActive){sp-=1;guardActive=true;sfxGuard();document.getElementById('player-fighter').classList.add('guard-glow');msgBox.textContent='ガードをはった！次の攻撃を70%軽減！';updateHUD();}
+  else if(sk==='heal'&&sp>=2){sp-=2;const h=Math.min(10,PLAYER_MAX_HP-playerHp);playerHp+=h;sfxHeal();msgBox.textContent=`かいふく！ HP+${h}回復した！`;updateBars();updateHUD();}
+};
+
+function addSP(n){sp=Math.min(3,sp+n);updateHUD();}
+
+const origPlay=window.play;
+window.play=function(choice){
+  origPlay(choice);
+  setTimeout(()=>addSP(1),200);
+};
+
+drawHero(playerSvg);
+initEnemy();
+})();
+</script>
